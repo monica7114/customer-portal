@@ -1,0 +1,294 @@
+<div class="financial-page anim-up">
+
+  <div class="page-hdr">
+    <div class="page-hdr-left">
+      <div class="page-hdr-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      </div>
+      <div>
+        <div class="page-title">Financial Sheet</div>
+        <div class="page-subtitle">Complete financial overview — invoices, aging, memos and sales data</div>
+      </div>
+    </div>
+    <button class="btn btn-outline btn-sm" (click)="loadAll()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.5"/></svg>
+      Refresh
+    </button>
+  </div>
+
+  <!-- Sales Summary Cards -->
+  <div class="summary-grid" *ngIf="salesData">
+    <div class="stat-card">
+      <div class="stat-icon-wrap" style="background:#FEF3C7">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
+      </div>
+      <div class="stat-label">Total Orders</div>
+      <div class="stat-value">{{ salesData.totalOrders }}</div>
+      <div class="stat-sub">All sales orders</div>
+    </div>
+    <!-- FIND AND REPLACE this entire stat-card div: -->
+<div class="stat-card">
+  <div class="stat-icon-wrap" style="background:#DCFCE7">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+  </div>
+  <div class="stat-label">Total Value</div>
+
+  <!-- Shows each currency on its own line -->
+  <div *ngFor="let ct of currencyTotals" class="currency-row">
+    <span class="currency-code">{{ ct.currency }}</span>
+    <span class="currency-amount">{{ ct.total | number:'1.0-0' }}</span>
+  </div>
+  <div *ngIf="currencyTotals.length === 0" class="stat-value">—</div>
+
+  <div class="stat-sub">Net invoice value</div>
+</div>
+    <div class="stat-card">
+      <div class="stat-icon-wrap" style="background:#DBEAFE">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      </div>
+      <div class="stat-label">Total Invoices</div>
+      <div class="stat-value">{{ salesData.totalInvoices }}</div>
+      <div class="stat-sub">Billing documents</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon-wrap" style="background:#FEE2E2">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      </div>
+      <div class="stat-label">Open Items</div>
+      <div class="stat-value">{{ salesData.openItems }}</div>
+      <div class="stat-sub">Pending payments</div>
+    </div>
+  </div>
+
+  <!-- Main Tabs Card -->
+  <div class="cp-card fin-card">
+    <div class="cp-tabs">
+      <button class="cp-tab" [class.active]="activeTab==='invoices'"  (click)="activeTab='invoices'">Invoice Details</button>
+      <button class="cp-tab" [class.active]="activeTab==='aging'"     (click)="activeTab='aging'">Payments &amp; Aging</button>
+      <button class="cp-tab" [class.active]="activeTab==='memo'"      (click)="activeTab='memo'">Credit / Debit Memo</button>
+    </div>
+
+    <!-- ── INVOICES ── -->
+    <div *ngIf="activeTab==='invoices'" class="anim-in">
+      <div class="table-toolbar">
+        <div class="toolbar-left">
+          <div class="search-wrap">
+            <span class="search-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></span>
+            <input class="cp-input" type="text" placeholder="Search invoice..." [(ngModel)]="invSearch" (input)="onInvSearch()" />
+          </div>
+          <select class="cp-input filter-sel" [(ngModel)]="invStatusFilter" (change)="onInvSearch()">
+            <option value="">All Status</option>
+            <option value="C">Cleared</option>
+            <option value="O">Open</option>
+          </select>
+          <select class="cp-input filter-sel" [(ngModel)]="invCurrencyFilter" (change)="onInvSearch()">
+          <option value="">All Currencies</option>
+          <option *ngFor="let c of invCurrencies" [value]="c">{{ c }}</option>
+        </select>
+          <span class="rec-badge">{{ invFiltered.length }} Records</span>
+        </div>
+      </div>
+
+      <div *ngIf="loadingInv" class="loading-state"><div class="cp-spinner"></div><span>Loading invoices...</span></div>
+      <div *ngIf="!loadingInv && invFiltered.length===0" class="empty-state">
+        <div class="empty-icon">🧾</div><div class="empty-title">No invoices found</div>
+      </div>
+      <div *ngIf="!loadingInv && invFiltered.length>0" class="cp-table-wrap">
+        <table class="cp-table">
+          <thead><tr>
+            <th class="sort-th" (click)="sortInv('VBELN')">INVOICE NO. <span class="sort-icon">↕</span></th>
+            <th class="sort-th" (click)="sortInv('FKDAT')">DATE <span class="sort-icon">↕</span></th>
+            <th>TYPE</th>
+            <th style="text-align:right" class="sort-th" (click)="sortInv('NETWR')">NET VALUE <span class="sort-icon">↕</span></th>
+            <th style="text-align:right">TAX</th>
+            <th>CURRENCY</th>
+            <th>STATUS</th>
+            <th>ACTION</th>
+          </tr></thead>
+          <tbody>
+            <tr *ngFor="let r of invPage">
+              <td><span class="doc-num">{{ r.VBELN }}</span></td>
+              <td>{{ r.FKDAT | date:'dd-MMM-yyyy' }}</td>
+              <td><span *ngIf="r.FKART" class="badge badge-maroon">{{ r.FKART }}</span><span *ngIf="!r.FKART">—</span></td>
+              <td style="text-align:right;font-weight:600">{{ r.NETWR | number:'1.2-2' }}</td>
+              <td style="text-align:right;color:var(--text-secondary)">{{ (r.MWSBP || 0) | number:'1.2-2' }}</td>
+              <td>{{ r.WAERK }}</td>
+              <td>
+                <span class="badge" [ngClass]="r.RFBSK==='C' ? 'badge-success' : 'badge-warning'">
+                  {{ r.RFBSK==='C' ? 'Cleared' : 'Open' }}
+                </span>
+              </td>
+              <td>
+                <button class="btn btn-sm btn-outline pdf-btn" (click)="downloadPdf(r.VBELN)" [disabled]="pdfLoad[r.VBELN]">
+                  <span class="mini-spin" *ngIf="pdfLoad[r.VBELN]"></span>
+                  <svg *ngIf="!pdfLoad[r.VBELN]" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                  PDF
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="cp-pagination">
+          <span class="page-info">Showing {{ invPageStart+1 }}–{{ invPageEnd }} of {{ invFiltered.length }}</span>
+          <div class="page-btns">
+            <button class="page-btn" (click)="invPg=invPg-1;updateInvPage()" [disabled]="invPg===1">‹</button>
+            <button class="page-btn" *ngFor="let p of invPages" [class.active]="p===invPg" (click)="invPg=p;updateInvPage()">{{p}}</button>
+            <button class="page-btn" (click)="invPg=invPg+1;updateInvPage()" [disabled]="invPg===invTotalPages">›</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── AGING ── -->
+    <div *ngIf="activeTab==='aging'" class="anim-in">
+      <div class="aging-info">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span><strong>Aging Formula:</strong> Aging = Billing Date – Due Date. Displays overdue balances sorted by date interval.</span>
+      </div>
+
+      <div class="table-toolbar">
+        <div class="toolbar-left">
+          <div class="search-wrap">
+            <span class="search-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></span>
+            <input class="cp-input" type="text" placeholder="Search document..." [(ngModel)]="agingSearch" (input)="onAgingSearch()" />
+          </div>
+          <select class="cp-input filter-sel" [(ngModel)]="agingBucket" (change)="onAgingSearch()">
+            <option value="">All Buckets</option>
+            <option value="current">Current (0–30d)</option>
+            <option value="30">31–60 days</option>
+            <option value="60">61–90 days</option>
+            <option value="90">90+ days</option>
+          </select>
+          <span class="rec-badge">{{ agingFiltered.length }} Records</span>
+        </div>
+      </div>
+
+      <div *ngIf="loadingAging" class="loading-state"><div class="cp-spinner"></div><span>Loading aging report...</span></div>
+      <div *ngIf="!loadingAging && agingFiltered.length===0" class="empty-state">
+        <div class="empty-icon">📅</div><div class="empty-title">No aging records found</div>
+        <div class="empty-desc">No outstanding payment items for your account</div>
+      </div>
+      <div *ngIf="!loadingAging && agingFiltered.length>0" class="cp-table-wrap">
+        <table class="cp-table">
+          <thead><tr>
+            <th class="sort-th" (click)="sortAging('BELNR')">DOC NO. <span class="sort-icon">↕</span></th>
+            <th class="sort-th" (click)="sortAging('BLDAT')">BILL DATE <span class="sort-icon">↕</span></th>
+            <th class="sort-th" (click)="sortAging('ZFBDT')">DUE DATE <span class="sort-icon">↕</span></th>
+            <th style="text-align:right" class="sort-th" (click)="sortAging('DMBTR')">AMOUNT <span class="sort-icon">↕</span></th>
+            <th>CURRENCY</th>
+            <th class="sort-th" (click)="sortAging('AGING_DAYS')">AGING <span class="sort-icon">↕</span></th>
+          </tr></thead>
+          <tbody>
+            <tr *ngFor="let r of agingPage">
+              <td><span class="doc-num">{{ r.BELNR }}</span></td>
+              <td>{{ r.BLDAT | date:'dd-MMM-yyyy' }}</td>
+              <td>{{ r.ZFBDT | date:'dd-MMM-yyyy' }}</td>
+              <td style="text-align:right;font-weight:600">{{ r.DMBTR | number:'1.2-2' }}</td>
+              <td>{{ r.WAERS }}</td>
+              <td>
+                <span class="badge" [ngClass]="agingClass(r.AGING_DAYS)">
+                  {{ r.AGING_DAYS }} days
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="cp-pagination">
+          <span class="page-info">Showing {{ agingPageStart+1 }}–{{ agingPageEnd }} of {{ agingFiltered.length }}</span>
+          <div class="page-btns">
+            <button class="page-btn" (click)="agingPg=agingPg-1;updateAgingPage()" [disabled]="agingPg===1">‹</button>
+            <button class="page-btn" *ngFor="let p of agingPages" [class.active]="p===agingPg" (click)="agingPg=p;updateAgingPage()">{{p}}</button>
+            <button class="page-btn" (click)="agingPg=agingPg+1;updateAgingPage()" [disabled]="agingPg===agingTotalPages">›</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── MEMO ── -->
+    <div *ngIf="activeTab==='memo'" class="anim-in">
+      <div class="memo-legend">
+        <span class="badge badge-success">Credit Memo</span><span class="legend-txt">Reduces Amounts Receivable from customer</span>
+        <span style="margin-left:16px"></span>
+        <span class="badge badge-danger">Debit Memo</span><span class="legend-txt">Reduces Amounts Payable to vendor</span>
+      </div>
+
+      <div class="table-toolbar" style="margin-top:14px">
+  <div class="toolbar-left">
+    <div class="search-wrap">
+      <span class="search-icon">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      </span>
+      <input class="cp-input" type="text" placeholder="Search memo..." [(ngModel)]="memoSearch" (input)="onMemoSearch()" />
+    </div>
+
+    <!-- Credit/Debit filter -->
+    <select class="cp-input filter-sel" [(ngModel)]="memoTypeFilter" (change)="onMemoSearch()">
+      <option value="">All Types</option>
+      <option value="CR">Credit Memo</option>
+      <option value="DR">Debit Memo</option>
+    </select>
+
+    <!-- Currency filter -->
+    <select class="cp-input filter-sel" [(ngModel)]="memoCurrencyFilter" (change)="onMemoSearch()">
+      <option value="">All Currencies</option>
+      <option *ngFor="let c of memoCurrencies" [value]="c">{{ c }}</option>
+    </select>
+
+    <span class="rec-badge">{{ memoFiltered.length }} Records</span>
+  </div>
+</div>
+
+      <div *ngIf="loadingMemo" class="loading-state"><div class="cp-spinner"></div><span>Loading memos...</span></div>
+      <div *ngIf="!loadingMemo && memoFiltered.length===0" class="empty-state">
+        <div class="empty-icon">📝</div><div class="empty-title">No memos found</div>
+        <div class="empty-desc">No credit or debit memos for your account</div>
+      </div>
+      <div *ngIf="!loadingMemo && memoFiltered.length>0" class="cp-table-wrap">
+        <table class="cp-table">
+          <thead><tr>
+            <th class="sort-th" (click)="sortMemo('VBELN')">DOCUMENT NO. <span class="sort-icon">↕</span></th>
+            <th class="sort-th" (click)="sortMemo('FKDAT')">DATE <span class="sort-icon">↕</span></th>
+            <th>TYPE</th>
+            <th style="text-align:right" class="sort-th" (click)="sortMemo('NETWR')">AMOUNT <span class="sort-icon">↕</span></th>
+            <th>CURRENCY</th>
+            <th>CATEGORY</th>
+          </tr></thead>
+          <tbody>
+            <tr *ngFor="let r of memoPage">
+              <td><span class="doc-num">{{ r.VBELN }}</span></td>
+              <td>{{ r.FKDAT | date:'dd-MMM-yyyy' }}</td>
+
+<td>
+  <span *ngIf="r.FKART" class="badge badge-info">{{ r.FKART }}</span>
+  <span *ngIf="!r.FKART">—</span>
+</td>
+
+<td style="text-align:right;font-weight:600">
+  {{ r.NETWR | number:'1.2-2' }}
+</td>
+
+<td>{{ r.WAERK }}</td>
+
+<td>
+  <span class="badge" [ngClass]="r.ME==='CR' ? 'badge-success' : 'badge-danger'">
+    {{ r.ME==='CR' ? 'Credit' : 'Debit' }}
+  </span>
+</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="cp-pagination">
+          <span class="page-info">Showing {{ memoPageStart+1 }}–{{ memoPageEnd }} of {{ memoFiltered.length }}</span>
+          <div class="page-btns">
+            <button class="page-btn" (click)="memoPg=memoPg-1;updateMemoPage()" [disabled]="memoPg===1">‹</button>
+            <button class="page-btn" *ngFor="let p of memoPages" [class.active]="p===memoPg" (click)="memoPg=p;updateMemoPage()">{{p}}</button>
+            <button class="page-btn" (click)="memoPg=memoPg+1;updateMemoPage()" [disabled]="memoPg===memoTotalPages">›</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div *ngIf="toast" class="cp-toast" [ngClass]="toastType">{{ toast }}</div>
+</div>

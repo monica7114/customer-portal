@@ -1,0 +1,221 @@
+<div class="dashboard anim-up">
+
+  <!-- Page Header -->
+  <div class="page-hdr">
+    <div class="page-hdr-left">
+      <div class="page-hdr-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      </div>
+      <div>
+        <div class="page-title">Dashboard</div>
+        <div class="page-subtitle">Welcome back, {{ kunnr }}</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <span class="live-badge"><span class="live-dot"></span> Live</span>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-grid" *ngIf="salesData">
+    <div class="stat-card">
+      <div class="stat-icon-wrap" style="background:#FEF3C7"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></div>
+      <div class="stat-label">Inquiries</div>
+      <div class="stat-value">{{ inquiries.length }}</div>
+      <div class="stat-sub">Total inquiry documents</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon-wrap" style="background:#DCFCE7"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg></div>
+      <div class="stat-label">Sales Orders</div>
+      <div class="stat-value">{{ salesData.totalOrders }}</div>
+      <div class="stat-sub">Total orders placed</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon-wrap" style="background:#DBEAFE"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></div>
+      <div class="stat-label">Deliveries</div>
+      <div class="stat-value">{{ deliveries.length }}</div>
+      <div class="stat-sub">Delivery documents</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon-wrap" style="background:#FEE2E2"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+      <div class="stat-label">Open Items</div>
+      <div class="stat-value">{{ salesData.openItems }}</div>
+      <div class="stat-sub">Pending payments</div>
+    </div>
+  </div>
+
+  <!-- Quick Access -->
+  <div class="quick-section">
+    <div class="section-label">QUICK ACCESS</div>
+    <div class="quick-grid">
+      <a routerLink="/dashboard" [queryParams]="{tab:'inquiries'}" class="quick-card" (click)="activeTab='inquiries'">
+        <div class="qc-icon" style="background:#FEF3C7"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></div>
+        <div class="qc-body"><div class="qc-title">Inquiries</div><div class="qc-desc">View all your inquiry documents</div></div>
+        <svg class="qc-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      </a>
+      <a routerLink="/dashboard" [queryParams]="{tab:'salesorders'}" class="quick-card" (click)="activeTab='salesorders'">
+        <div class="qc-icon" style="background:#DCFCE7"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg></div>
+        <div class="qc-body"><div class="qc-title">Sales Orders</div><div class="qc-desc">Track and manage purchase orders</div></div>
+        <svg class="qc-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      </a>
+      <a routerLink="/dashboard" [queryParams]="{tab:'deliveries'}" class="quick-card" (click)="activeTab='deliveries'">
+        <div class="qc-icon" style="background:#DBEAFE"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></div>
+        <div class="qc-body"><div class="qc-title">Deliveries</div><div class="qc-desc">Monitor delivery status</div></div>
+        <svg class="qc-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <!-- Tabs & Tables -->
+  <div class="cp-card tables-card">
+    <div class="cp-tabs">
+      <button class="cp-tab" [class.active]="activeTab==='inquiries'"   (click)="activeTab='inquiries'">Inquiries</button>
+      <button class="cp-tab" [class.active]="activeTab==='salesorders'" (click)="activeTab='salesorders'">Sales Orders</button>
+      <button class="cp-tab" [class.active]="activeTab==='deliveries'"  (click)="activeTab='deliveries'">Deliveries</button>
+    </div>
+
+    <!-- INQUIRIES -->
+    <div *ngIf="activeTab==='inquiries'" class="anim-in">
+      <div class="table-toolbar">
+        <div class="toolbar-left">
+          <div class="search-wrap">
+            <span class="search-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></span>
+            <input class="cp-input" type="text" placeholder="Search inquiry..." [(ngModel)]="inqSearch" (input)="onInqSearch()" />
+          </div>
+          
+          <select class="cp-input filter-sel" [(ngModel)]="inqCurrencyFilter" (change)="onInqSearch()">
+            <option value="">All Currencies</option>
+            <option *ngFor="let c of inqCurrencies" [value]="c">{{ c }}</option>
+          </select>
+          <span class="rec-badge">{{ inqFiltered.length }} Records</span>
+        </div>
+        <button class="btn btn-outline btn-sm" (click)="loadAll()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.5"/></svg>
+          Refresh
+        </button>
+      </div>
+      <div *ngIf="loadingInq" class="loading-state"><div class="cp-spinner"></div><span>Loading inquiries...</span></div>
+      <div *ngIf="!loadingInq && inqFiltered.length===0" class="empty-state"><div class="empty-icon">📋</div><div class="empty-title">No inquiries found</div></div>
+      <div *ngIf="!loadingInq && inqFiltered.length>0" class="cp-table-wrap">
+        <table class="cp-table">
+          <thead><tr>
+            <th class="sort-th" (click)="sortInq('VBELN')">INQUIRY NO. <span class="sort-icon">↕</span></th>
+            <th class="sort-th" (click)="sortInq('ERDAT')">DATE <span class="sort-icon">↕</span></th>
+            <th>SALES ORG.</th>
+            <th style="text-align:right" class="sort-th" (click)="sortInq('NETWR')">NET VALUE <span class="sort-icon">↕</span></th>
+            <th>CURRENCY</th>
+          </tr></thead>
+          <tbody>
+            <tr *ngFor="let r of inqPage">
+              <td><span class="doc-num">{{ r.VBELN }}</span></td>
+              <td>{{ r.ERDAT | date:'dd-MMM-yyyy' }}</td>
+              <td>{{ r.VKORG }}</td>
+              <td style="text-align:right;font-weight:600">{{ r.NETWR | number:'1.2-2' }}</td>
+              <td>{{ r.WAERK }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="cp-pagination">
+          <span class="page-info">Showing {{ inqPageStart+1 }}–{{ inqPageEnd }} of {{ inqFiltered.length }}</span>
+          <div class="page-btns">
+            <button class="page-btn" (click)="inqPg=inqPg-1;updateInqPage()" [disabled]="inqPg===1">‹</button>
+            <button class="page-btn" *ngFor="let p of inqPages" [class.active]="p===inqPg" (click)="inqPg=p;updateInqPage()">{{p}}</button>
+            <button class="page-btn" (click)="inqPg=inqPg+1;updateInqPage()" [disabled]="inqPg===inqTotalPages">›</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SALES ORDERS -->
+    <div *ngIf="activeTab==='salesorders'" class="anim-in">
+      <div class="table-toolbar">
+        <div class="toolbar-left">
+          <div class="search-wrap">
+            <span class="search-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></span>
+            <input class="cp-input" type="text" placeholder="Search order..." [(ngModel)]="soSearch" (input)="onSoSearch()" />
+          </div>
+          <select class="cp-input filter-sel" [(ngModel)]="soCurrencyFilter" (change)="onSoSearch()">
+          <option value="">All Currencies</option>
+          <option *ngFor="let c of soCurrencies" [value]="c">{{ c }}</option>
+        </select>
+          <span class="rec-badge">{{ soFiltered.length }} Records</span>
+        </div>
+      </div>
+      <div *ngIf="loadingSo" class="loading-state"><div class="cp-spinner"></div><span>Loading sales orders...</span></div>
+      <div *ngIf="!loadingSo && soFiltered.length===0" class="empty-state"><div class="empty-icon">🛍️</div><div class="empty-title">No sales orders found</div></div>
+      <div *ngIf="!loadingSo && soFiltered.length>0" class="cp-table-wrap">
+        <table class="cp-table">
+          <thead><tr>
+            <th class="sort-th" (click)="sortSo('VBELN')">ORDER NO. <span class="sort-icon">↕</span></th>
+            <th class="sort-th" (click)="sortSo('ERDAT')">DATE <span class="sort-icon">↕</span></th>
+            <th>TYPE</th>
+            <th style="text-align:right" class="sort-th" (click)="sortSo('NETWR')">NET VALUE <span class="sort-icon">↕</span></th>
+            <th>CURRENCY</th>
+          </tr></thead>
+          <tbody>
+            <tr *ngFor="let r of soPage">
+              <td><span class="doc-num">{{ r.VBELN }}</span></td>
+              <td>{{ r.ERDAT | date:'dd-MMM-yyyy' }}</td>
+              <td><span *ngIf="r.AUART" class="badge badge-maroon">{{ r.AUART }}</span><span *ngIf="!r.AUART" class="text-muted">—</span></td>
+              <td style="text-align:right;font-weight:600">{{ r.NETWR | number:'1.2-2' }}</td>
+              <td>{{ r.WAERK }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="cp-pagination">
+          <span class="page-info">Showing {{ soPageStart+1 }}–{{ soPageEnd }} of {{ soFiltered.length }}</span>
+          <div class="page-btns">
+            <button class="page-btn" (click)="soPg=soPg-1;updateSoPage()" [disabled]="soPg===1">‹</button>
+            <button class="page-btn" *ngFor="let p of soPages" [class.active]="p===soPg" (click)="soPg=p;updateSoPage()">{{p}}</button>
+            <button class="page-btn" (click)="soPg=soPg+1;updateSoPage()" [disabled]="soPg===soTotalPages">›</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DELIVERIES -->
+    <div *ngIf="activeTab==='deliveries'" class="anim-in">
+      <div class="table-toolbar">
+        <div class="toolbar-left">
+          <div class="search-wrap">
+            <span class="search-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></span>
+            <input class="cp-input" type="text" placeholder="Search delivery..." [(ngModel)]="delSearch" (input)="onDelSearch()" />
+          </div>
+          <span class="rec-badge">{{ delFiltered.length }} Records</span>
+        </div>
+      </div>
+      <div *ngIf="loadingDel" class="loading-state"><div class="cp-spinner"></div><span>Loading deliveries...</span></div>
+      <div *ngIf="!loadingDel && delFiltered.length===0" class="empty-state"><div class="empty-icon">🚚</div><div class="empty-title">No deliveries found</div></div>
+      <div *ngIf="!loadingDel && delFiltered.length>0" class="cp-table-wrap">
+        <table class="cp-table">
+          <thead><tr>
+            <th class="sort-th" (click)="sortDel('VBELN')">DELIVERY NO. <span class="sort-icon">↕</span></th>
+            <th class="sort-th" (click)="sortDel('ERDAT')">DATE <span class="sort-icon">↕</span></th>
+            <th>SHIPPING POINT</th>
+            <th>STATUS</th>
+          </tr></thead>
+          <tbody>
+            <tr *ngFor="let r of delPage">
+              <td><span class="doc-num">{{ r.VBELN }}</span></td>
+              <td>
+  <div>{{ r.WADAT | date:'dd-MMM-yyyy' }}</div>
+  <small style="color:gray">Created: {{ r.ERDAT | date:'dd-MMM-yyyy' }}</small>
+</td>
+              <td><span *ngIf="r.VSTEL" class="badge badge-info">{{ r.VSTEL }}</span>
+<span *ngIf="!r.VSTEL">—</span></td>
+              <td><span class="badge badge-success">Processed</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="cp-pagination">
+          <span class="page-info">Showing {{ delPageStart+1 }}–{{ delPageEnd }} of {{ delFiltered.length }}</span>
+          <div class="page-btns">
+            <button class="page-btn" (click)="delPg=delPg-1;updateDelPage()" [disabled]="delPg===1">‹</button>
+            <button class="page-btn" *ngFor="let p of delPages" [class.active]="p===delPg" (click)="delPg=p;updateDelPage()">{{p}}</button>
+            <button class="page-btn" (click)="delPg=delPg+1;updateDelPage()" [disabled]="delPg===delTotalPages">›</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
